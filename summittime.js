@@ -221,7 +221,12 @@ const ROUTES = {
   },
 };
 
-const state = { activities: [], models: { ascent: null, descent: null } };
+const state = {
+  activities: [],
+  models: { ascent: null, descent: null },
+  backtest: { records: [] },
+  isSynthetic: false,
+};
 let conditionsRequest = 0;
 const $ = (selector) => document.querySelector(selector);
 const median = (values) => {
@@ -230,6 +235,18 @@ const median = (values) => {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
+
+function mean(values) {
+  const finite = values.filter(Number.isFinite);
+  return finite.length ? finite.reduce((sum, value) => sum + value, 0) / finite.length : NaN;
+}
+
+function conformalQuantile(values, coverage = 0.8) {
+  const sorted = values.filter(Number.isFinite).slice().sort((a, b) => a - b);
+  if (!sorted.length) return NaN;
+  const rank = Math.min(sorted.length, Math.ceil((sorted.length + 1) * coverage));
+  return sorted[rank - 1];
+}
 
 function haversine(a, b) {
   const radians = (value) => value * Math.PI / 180;
@@ -293,7 +310,13 @@ function summarizeActivity(points, name) {
   const ascent = summarizeLeg(points.slice(0, summitIndex + 1), "ascent");
   const descent = summarizeLeg(points.slice(summitIndex), "descent");
   if (!ascent || !descent) throw new Error(`${name}: ascent or descent is too short to use`);
-  return { name, ascent, descent, summitElevation: points[summitIndex].ele };
+  return {
+    name,
+    activityDate: points[0].time,
+    ascent,
+    descent,
+    summitElevation: points[summitIndex].ele,
+  };
 }
 
 function seededRandom(seed = 42) {
@@ -365,6 +388,74 @@ function forestPrediction(model, features) {
   };
 }
 
+function legFeatures(leg) {
+  return [leg.distanceKm, leg.verticalM, leg.gradePct, leg.startElevation];
+}
+
+function chronologicalBacktest(activities) {
+  const ordered = activities.slice().sort((a, b) => a.activityDate - b.activityDate);
+  const records = [];
+  ["ascent", "descent"].forEach((direction) => {
+    for (let index = 2; index < ordered.length; index += 1) {
+      const trainingLegs = ordered.slice(0, index).map((activity) => activity[direction]);
+      const target = ordered[index][direction];
+      const baselinePace = median(trainingLegs.map((leg) => leg.pace));
+      records.push({
+        direction,
+        method: "baseline",
+        activity: ordered[index].name,
+        actualMinutes: target.minutes,
+        predictedMinutes: baselinePace * target.effortKm,
+        paceError: target.pace - baselinePace,
+      });
+      const model = fitForest(trainingLegs, direction === "ascent" ? 42 : 84);
+      if (model) {
+        const prediction = forestPrediction(model, legFeatures(target));
+        records.push({
+          direction,
+          method: "forest",
+          activity: ordered[index].name,
+          actualMinutes: target.minutes,
+          predictedMinutes: prediction.value * target.effortKm,
+          paceError: target.pace - prediction.value,
+        });
+      }
+    }
+  });
+  return { records };
+}
+
+function backtestSummary(backtest) {
+  const forestRecords = backtest.records.filter((record) => record.method === "forest");
+  const matchedKeys = new Set(forestRecords.map((record) => `${record.direction}::${record.activity}`));
+  const summarize = (method) => {
+    let records = backtest.records.filter((record) => record.method === method);
+    if (method === "baseline" && forestRecords.length) {
+      records = records.filter((record) => matchedKeys.has(`${record.direction}::${record.activity}`));
+    }
+    return {
+      count: records.length,
+      mae: mean(records.map((record) => Math.abs(record.actualMinutes - record.predictedMinutes))),
+      medianAbsoluteError: median(records.map((record) => Math.abs(record.actualMinutes - record.predictedMinutes))),
+    };
+  };
+  return { baseline: summarize("baseline"), forest: summarize("forest") };
+}
+
+function calibratedRange(direction, method, pointMinutes, effortKm, coverage = 0.8) {
+  const errors = state.backtest.records
+    .filter((record) => record.direction === direction && record.method === method)
+    .map((record) => Math.abs(record.paceError));
+  if (errors.length < 3) return null;
+  const radius = conformalQuantile(errors, coverage) * effortKm;
+  return {
+    coverage,
+    calibrationCount: errors.length,
+    low: Math.max(0, pointMinutes - radius),
+    high: pointMinutes + radius,
+  };
+}
+
 function routeEstimate(direction, distanceKm, verticalM, startElevation) {
   const legs = state.activities.map((activity) => activity[direction]);
   const effortKm = distanceKm + verticalM / 100;
@@ -372,15 +463,23 @@ function routeEstimate(direction, distanceKm, verticalM, startElevation) {
   const baselinePace = median(legs.map((leg) => leg.pace));
   const model = state.models[direction];
   if (!model) {
-    return { minutes: baselinePace * effortKm, method: "Personal median baseline", baselinePace };
+    const minutes = baselinePace * effortKm;
+    return {
+      minutes,
+      method: "Personal median baseline",
+      methodKey: "baseline",
+      baselinePace,
+      range: calibratedRange(direction, "baseline", minutes, effortKm),
+    };
   }
   const prediction = forestPrediction(model, [distanceKm, verticalM, grade, startElevation]);
+  const minutes = prediction.value * effortKm;
   return {
-    minutes: prediction.value * effortKm,
-    low: prediction.low * effortKm,
-    high: prediction.high * effortKm,
+    minutes,
     method: `Random forest · ${model.sampleCount} ${direction} legs`,
+    methodKey: "forest",
     baselinePace,
+    range: calibratedRange(direction, "forest", minutes, effortKm),
   };
 }
 
@@ -397,6 +496,10 @@ function formatClock(date) {
 
 function formatDate(date) {
   return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(date);
+}
+
+function formatWeekday(date) {
+  return new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
 }
 
 function populateRoutes() {
@@ -498,6 +601,43 @@ function renderChart() {
   container.innerHTML = `<svg class="pace-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Vertical pace by uploaded activity">${rows}<text x="520" y="${height - 8}" text-anchor="middle" fill="#667875" font-size="12">vertical metres per hour (recorded elapsed time)</text></svg>`;
 }
 
+function renderBacktest() {
+  const summary = backtestSummary(state.backtest);
+  const baselineReady = summary.baseline.count > 0;
+  const forestReady = summary.forest.count > 0;
+  $("#backtest-baseline").textContent = baselineReady ? formatDuration(summary.baseline.mae) : "—";
+  $("#backtest-baseline-note").textContent = baselineReady
+    ? `${summary.baseline.count} forward predictions`
+    : "needs at least 3 activities";
+  $("#backtest-forest").textContent = forestReady ? formatDuration(summary.forest.mae) : "—";
+  $("#backtest-forest-note").textContent = forestReady
+    ? `${summary.forest.count} forward predictions`
+    : "needs at least 6 activities";
+  const activeMethod = state.models.ascent && state.models.descent ? "forest" : "baseline";
+  const ascentCount = state.backtest.records.filter((record) => record.direction === "ascent" && record.method === activeMethod).length;
+  const descentCount = state.backtest.records.filter((record) => record.direction === "descent" && record.method === activeMethod).length;
+  const calibrated = ascentCount >= 3 && descentCount >= 3;
+  $("#backtest-calibration").textContent = calibrated ? "80% range ready" : "Not ready";
+  $("#backtest-calibration-note").textContent = calibrated
+    ? `${ascentCount} ascent + ${descentCount} descent errors`
+    : `${Math.max(0, 3 - Math.min(ascentCount, descentCount))} more forward test(s) needed`;
+
+  let comparison = "Upload at least six timestamped activities to compare the forest with the median baseline.";
+  if (forestReady) {
+    const difference = summary.baseline.mae - summary.forest.mae;
+    if (Math.abs(difference) < 0.5) {
+      comparison = "The forest and median baseline performed similarly in this rolling backtest (less than one minute MAE difference).";
+    } else {
+      comparison = difference > 0
+        ? `In this rolling backtest, the forest reduced MAE by ${formatDuration(difference)} versus the median baseline.`
+        : `In this rolling backtest, the median baseline beat the forest by ${formatDuration(Math.abs(difference))}. Simpler is better on this history.`;
+    }
+  } else if (baselineReady) {
+    comparison = "Baseline results are available; the forest comparison begins after five earlier activities are available for training.";
+  }
+  $("#backtest-note").innerHTML = `${state.isSynthetic ? "<strong>Synthetic demonstration only — these are not claimed model results.</strong> " : ""}${comparison} Activities are ordered by their GPX start timestamps, and each prediction uses only earlier activities.`;
+}
+
 function escapeHtml(value) {
   const node = document.createElement("div");
   node.textContent = value;
@@ -512,7 +652,12 @@ function renderHistory(errors = []) {
     status.innerHTML = `<strong>${errors.length ? "No usable files" : "No history loaded yet"}</strong><span>${errors.length ? escapeHtml(errors.join(" · ")) : "Choose at least two complete out-and-back GPX files. Five or more is preferable."}</span>`;
   } else {
     status.className = "status-card success";
-    status.innerHTML = `<strong>${count} activities ready</strong><span>${errors.length ? `${errors.length} file(s) skipped: ${escapeHtml(errors.join(" · "))}` : "All selected files produced usable ascent and descent legs."}</span>`;
+    const detail = state.isSynthetic
+      ? "Synthetic demonstration only — replace it with your own GPX history."
+      : errors.length
+        ? `${errors.length} file(s) skipped: ${escapeHtml(errors.join(" · "))}`
+        : "All selected files produced usable ascent and descent legs.";
+    status.innerHTML = `<strong>${count} activities ready</strong><span>${detail}</span>`;
   }
   $("#metric-activities").textContent = count;
   $("#metric-ascent").textContent = count ? `${Math.round(median(state.activities.map((a) => a.ascent.verticalRate)))} m/h` : "—";
@@ -524,7 +669,9 @@ function renderHistory(errors = []) {
   tbody.innerHTML = count ? state.activities.map((activity) => `<tr><td>${escapeHtml(activity.name)}</td><td>${activity.ascent.distanceKm.toFixed(1)} km</td><td>${Math.round(activity.ascent.verticalM)} m</td><td>${formatDuration(activity.ascent.minutes)}</td><td>${activity.descent.distanceKm.toFixed(1)} km</td><td>${Math.round(activity.descent.verticalM)} m</td><td>${formatDuration(activity.descent.minutes)}</td></tr>`).join("") : '<tr class="empty-row"><td colspan="7">No files loaded</td></tr>';
   state.models.ascent = fitForest(state.activities.map((activity) => activity.ascent), 42);
   state.models.descent = fitForest(state.activities.map((activity) => activity.descent), 84);
+  state.backtest = chronologicalBacktest(state.activities);
   renderChart();
+  renderBacktest();
 }
 
 async function handleFiles(files) {
@@ -537,8 +684,15 @@ async function handleFiles(files) {
       errors.push(error.message);
     }
   }
-  state.activities = parsed;
+  state.activities = parsed.sort((a, b) => a.activityDate - b.activityDate);
+  state.isSynthetic = false;
   renderHistory(errors);
+}
+
+function totalWithBreaks(minutes, buffer, workMinutes, breakMinutes) {
+  const buffered = minutes * (1 + buffer);
+  const breaks = Math.max(0, Math.floor((buffered - 1) / workMinutes));
+  return buffered + breaks * breakMinutes;
 }
 
 function buildPlan() {
@@ -561,10 +715,9 @@ function buildPlan() {
   const descent = routeEstimate("descent", descentDistance, loss, route.summitElevation);
   const bufferedMoving = ascent.minutes * (1 + buffer);
   const breakCount = Math.max(0, Math.floor((bufferedMoving - 1) / workMinutes));
-  const totalAscent = bufferedMoving + breakCount * breakMinutes;
+  const totalAscent = totalWithBreaks(ascent.minutes, buffer, workMinutes, breakMinutes);
   const departure = new Date(target.getTime() - totalAscent * 60000);
-  const descentBreaks = Math.max(0, Math.floor((descent.minutes * (1 + buffer) - 1) / workMinutes));
-  const totalDescent = descent.minutes * (1 + buffer) + descentBreaks * breakMinutes;
+  const totalDescent = totalWithBreaks(descent.minutes, buffer, workMinutes, breakMinutes);
   const returnTime = new Date(target.getTime() + totalDescent * 60000);
 
   $("#plan-empty").hidden = true;
@@ -576,8 +729,25 @@ function buildPlan() {
   $("#result-descent").textContent = formatDuration(totalDescent);
   $("#result-descent-method").textContent = `${descent.method} + breaks/buffer`;
   $("#result-return").textContent = formatClock(returnTime);
-  const spread = ascent.low ? ` Forest tree spread before breaks: ${formatDuration(ascent.low)}–${formatDuration(ascent.high)}; this is not a confidence interval.` : "";
-  $("#model-note").textContent = `${ascent.method}. Personal median baseline: ${ascent.baselinePace.toFixed(1)} minutes per effort-km.${spread} The ${Math.round(buffer * 100)}% buffer is your planning choice, not a conditions adjustment.`;
+  if (ascent.range) {
+    const low = totalWithBreaks(ascent.range.low, buffer, workMinutes, breakMinutes);
+    const high = totalWithBreaks(ascent.range.high, buffer, workMinutes, breakMinutes);
+    const earliest = new Date(target.getTime() - high * 60000);
+    const latest = new Date(target.getTime() - low * 60000);
+    $("#result-range").textContent = `${formatDuration(low)}–${formatDuration(high)}`;
+    $("#result-range-note").textContent = `80% empirical range · ${ascent.range.calibrationCount} forward errors`;
+    $("#result-window").textContent = `${formatClock(earliest)} ${formatWeekday(earliest)}–${formatClock(latest)} ${formatWeekday(latest)}`;
+    $("#result-window-note").textContent = "earliest–latest departure for the target";
+  } else {
+    $("#result-range").textContent = "Not ready";
+    $("#result-range-note").textContent = "needs 3 forward errors for the active method";
+    $("#result-window").textContent = "—";
+    $("#result-window-note").textContent = "point departure remains available";
+  }
+  const calibrationText = ascent.range
+    ? ` The 80% range uses ${ascent.range.calibrationCount} chronological, out-of-sample pace errors; it is empirical rather than a guarantee.`
+    : " A calibrated range is withheld until the active method has at least three chronological, out-of-sample errors.";
+  $("#model-note").textContent = `${ascent.method}. Personal median baseline: ${ascent.baselinePace.toFixed(1)} minutes per effort-km.${calibrationText} The ${Math.round(buffer * 100)}% buffer is your planning choice, not a conditions adjustment.`;
 
   const events = [{ date: departure, label: `Leave ${route.camp}` }];
   let cursor = new Date(departure);
@@ -599,12 +769,18 @@ function loadDemo() {
     ["Alpine Traverse", 7.0, 1180, 355, 7.4, 1160, 236],
     ["Spring Objective", 5.8, 980, 278, 6.2, 970, 193],
     ["High Camp Day", 4.9, 890, 240, 5.0, 870, 168],
+    ["Late Spring Snow", 5.4, 940, 266, 5.6, 930, 184],
+    ["Volcano Camp", 6.3, 1100, 319, 6.4, 1080, 211],
+    ["Glacier Approach", 5.6, 1010, 287, 5.8, 990, 198],
+    ["Summit Practice", 4.7, 830, 226, 4.9, 820, 163],
   ];
-  state.activities = profiles.map(([name, ad, ag, at, dd, dl, dt]) => ({
+  state.activities = profiles.map(([name, ad, ag, at, dd, dl, dt], index) => ({
     name,
+    activityDate: new Date(Date.UTC(2025, index, 1)),
     ascent: { direction: "ascent", distanceKm: ad, verticalM: ag, minutes: at, effortKm: ad + ag / 100, pace: at / (ad + ag / 100), gradePct: ag / (ad * 10), verticalRate: ag / (at / 60), startElevation: 1200 },
     descent: { direction: "descent", distanceKm: dd, verticalM: dl, minutes: dt, effortKm: dd + dl / 100, pace: dt / (dd + dl / 100), gradePct: dl / (dd * 10), verticalRate: dl / (dt / 60), startElevation: 2400 },
   }));
+  state.isSynthetic = true;
   renderHistory(["Synthetic demonstration only — replace with your GPX files"]);
 }
 
@@ -626,5 +802,17 @@ updateRoute();
 setDefaultTime();
 renderHistory();
 
-export { ROUTES, buildTree, fitForest, forestPrediction, haversine, median, predictTree, summarizeLeg };
+export {
+  ROUTES,
+  backtestSummary,
+  buildTree,
+  conformalQuantile,
+  chronologicalBacktest,
+  fitForest,
+  forestPrediction,
+  haversine,
+  median,
+  predictTree,
+  summarizeLeg,
+};
 

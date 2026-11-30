@@ -2,7 +2,7 @@
 
 SummitTime is a privacy-first Quarto web app that turns multiple GPX activities into separate
 personal ascent and descent pace profiles, then builds an editable camp-to-summit timing plan
-for two Pacific Northwest reference objectives. All interactive analysis runs in the visitor's
+for ten Pacific Northwest reference objectives. All interactive analysis runs in the visitor's
 browser; uploaded tracks are not sent to a server.
 
 > SummitTime estimates travel time for research and planning experiments. It does **not**
@@ -15,6 +15,8 @@ browser; uploaded tracks are not sent to a server.
 - multi-GPX upload and in-browser parsing
 - separate ascent/descent histories split at the first highest point
 - personal median pace baseline and separate random forests after five usable activities
+- chronological forward backtesting that compares median-baseline and random-forest MAE
+- empirical 80% prediction ranges calibrated from out-of-sample pace errors
 - ten editable Washington and British Columbia route profiles
 - desired summit-time planning with user-controlled move/break intervals and time buffer
 - embedded NWS point-forecast context for Washington routes
@@ -139,7 +141,8 @@ levels. Before making this repository public:
 - [ ] Audit ascent segmentation against manually labeled summit/turnaround times
 - [ ] Add pause, sensor-quality, and elevation-smoothing diagnostics
 - [ ] Establish a minimum-data study and repeated/nested evaluation
-- [ ] Add prediction intervals and calibration diagnostics
+- [x] Add chronological forward evaluation and empirical prediction ranges
+- [ ] Add calibration-coverage diagnostics once larger histories are available
 - [ ] Separate personalized performance from route-only features
 - [ ] Add privacy-preserving synthetic examples and app screenshots
 - [ ] Deploy only after threat-modeling uploads, logs, and artifact storage

@@ -46,7 +46,7 @@ a { color: var(--teal); font-weight: 700; }
 .metric-card strong { display: block; margin: 10px 0 6px; font-size: 1.85rem; }
 .metric-card.accent { color: white; background: var(--teal); }
 .metric-card.accent span, .metric-card.accent small { color: #d4e5df; }
-.chart-card, .table-card, .timeline-card, .method-card { margin-top: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 8px 30px rgba(23,54,50,.04); }
+.chart-card, .table-card, .timeline-card, .method-card, .evaluation-card { margin-top: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 8px 30px rgba(23,54,50,.04); }
 .card-title { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; }
 .legend { color: var(--muted); font-size: .82rem; }
 .legend i { display: inline-block; width: 9px; height: 9px; margin: 0 5px 0 12px; border-radius: 50%; }
@@ -58,6 +58,11 @@ table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { padding: 13px 10px; border-bottom: 1px solid #e8ebe7; text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 .empty-row td { padding: 42px; color: var(--muted); text-align: center !important; }
+.evaluation-card { margin-top: 28px; border-top: 5px solid var(--gold); }
+.evaluation-card .evaluation-metrics { grid-template-columns: repeat(3, 1fr); }
+.evaluation-card .metric-card { min-height: 132px; background: #f8f7f1; box-shadow: none; }
+.evaluation-card p { margin-bottom: 0; color: var(--muted); font-size: .92rem; }
+.evaluation-badge { padding: 7px 11px; border-radius: 999px; color: #31574f; background: #deebe6; font-size: .76rem; font-weight: 800; white-space: nowrap; }
 .planner-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; }
 .control-card, .route-card { padding: 28px; border-radius: 22px; background: var(--white); box-shadow: var(--shadow); }
 label { display: block; margin: 16px 0 7px; color: var(--ink); font-size: .84rem; font-weight: 800; }
@@ -95,13 +100,13 @@ input[type="range"] { padding: 0; accent-color: var(--teal); }
 footer { color: var(--muted); background: #e7e8e2; }
 
 @media (max-width: 900px) {
-  .metric-grid, .conditions-grid, .forecast-strip { grid-template-columns: repeat(2, 1fr); }
+  .metric-grid, .conditions-grid, .forecast-strip, .evaluation-card .evaluation-metrics { grid-template-columns: repeat(2, 1fr); }
   .planner-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   main.content { padding: 14px 14px 70px; }
   .hero { min-height: 560px; padding: 34px 24px; border-radius: 18px; }
-  .metric-grid, .conditions-grid, .forecast-strip, .input-row, .route-facts { grid-template-columns: 1fr; }
+  .metric-grid, .conditions-grid, .forecast-strip, .input-row, .route-facts, .evaluation-card .evaluation-metrics { grid-template-columns: 1fr; }
   .section-heading { grid-template-columns: 40px 1fr; }
   .control-card, .route-card { padding: 20px; }
   .mountain-art { margin-inline: -20px; }

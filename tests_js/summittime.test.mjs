@@ -18,7 +18,17 @@ globalThis.document = {
 
 globalThis.fetch = async () => { throw new Error("network disabled in unit tests"); };
 
-const { ROUTES, fitForest, forestPrediction, haversine, median, summarizeLeg } = await import("../summittime.js");
+const {
+  ROUTES,
+  backtestSummary,
+  conformalQuantile,
+  chronologicalBacktest,
+  fitForest,
+  forestPrediction,
+  haversine,
+  median,
+  summarizeLeg,
+} = await import("../summittime.js");
 
 test("catalog includes ten reference routes", () => {
   assert.equal(Object.keys(ROUTES).length, 10);
@@ -62,5 +72,46 @@ test("forest requires five legs and returns finite prediction", () => {
   const prediction = forestPrediction(model, [4.5, 800, 20, 1050]);
   assert.ok(Number.isFinite(prediction.value));
   assert.ok(prediction.low <= prediction.high);
+});
+
+test("finite-sample conformal quantile uses a conservative rank", () => {
+  assert.equal(conformalQuantile([1, 2, 3, 4], 0.8), 4);
+  assert.equal(conformalQuantile([5, 1, 3, 2, 4], 0.5), 3);
+});
+
+test("chronological backtest predicts only after earlier activities", () => {
+  const activities = [...Array(8)].map((_, index) => {
+    const makeLeg = (direction) => {
+      const distanceKm = 4 + index / 10;
+      const verticalM = 700 + index * 20;
+      const effortKm = distanceKm + verticalM / 100;
+      const minutes = effortKm * (14 + index / 4 + (direction === "descent" ? -3 : 0));
+      return {
+        direction,
+        distanceKm,
+        verticalM,
+        effortKm,
+        minutes,
+        pace: minutes / effortKm,
+        gradePct: verticalM / (distanceKm * 10),
+        verticalRate: verticalM / (minutes / 60),
+        startElevation: direction === "ascent" ? 1200 : 2400,
+      };
+    };
+    return {
+      name: `Trip ${index + 1}`,
+      activityDate: new Date(Date.UTC(2025, index, 1)),
+      ascent: makeLeg("ascent"),
+      descent: makeLeg("descent"),
+    };
+  });
+  const backtest = chronologicalBacktest(activities);
+  const summary = backtestSummary(backtest);
+  assert.equal(summary.baseline.count, 6);
+  assert.equal(summary.forest.count, 6);
+  assert.ok(Number.isFinite(summary.baseline.mae));
+  assert.ok(Number.isFinite(summary.forest.mae));
+  assert.equal(backtest.records.find((record) => record.method === "baseline").activity, "Trip 3");
+  assert.equal(backtest.records.find((record) => record.method === "forest").activity, "Trip 6");
 });
 
