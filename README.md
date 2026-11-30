@@ -1,5 +1,7 @@
 # SummitTime
 
+**Live application:** [puppyears.github.io/SummitTime](https://puppyears.github.io/SummitTime/)
+
 SummitTime is a privacy-first Quarto web app that turns multiple GPX activities into separate
 personal ascent and descent pace profiles, then builds an editable camp-to-summit timing plan
 for ten Pacific Northwest reference objectives. All interactive analysis runs in the visitor's

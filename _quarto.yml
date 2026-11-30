@@ -18,5 +18,5 @@ format:
     page-layout: full
     include-in-header:
       text: |
-        <meta name="description" content="Private, in-browser mountaineering pace profiling and summit-day planning from GPX history.">
+        <meta name="description" content="Privacy-first mountaineering pace profiling, chronological model evaluation, and summit-day planning from GPX history.">
 

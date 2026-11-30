@@ -18,6 +18,7 @@ pace, and estimates a camp-to-summit itinerary for ten classic Pacific Northwest
 ::: {.hero-actions}
 <label class="button primary" for="gpx-files">Choose GPX files</label>
 <button class="button ghost" id="load-demo" type="button">Try synthetic demo</button>
+<a class="button ghost" href="https://github.com/PuppyEars/SummitTime" target="_blank" rel="noreferrer">View source on GitHub</a>
 :::
 
 <input id="gpx-files" type="file" accept=".gpx,application/gpx+xml" multiple hidden>
