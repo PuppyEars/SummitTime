@@ -1,27 +1,46 @@
 # SummitTime
 
-SummitTime is a portfolio-ready research scaffold for predicting **personal mountaineering
-ascent time** from Garmin FIT or GPX activities. It starts with an interpretable hiking-time
-baseline, then provides leakage-aware machine-learning training and evaluation without
-claiming performance before real data is evaluated.
+SummitTime is a privacy-first Quarto web app that turns multiple GPX activities into separate
+personal ascent and descent pace profiles, then builds an editable camp-to-summit timing plan
+for two Pacific Northwest reference objectives. All interactive analysis runs in the visitor's
+browser; uploaded tracks are not sent to a server.
 
 > SummitTime estimates travel time for research and planning experiments. It does **not**
 > assess route safety, avalanche hazard, weather suitability, or whether anyone should
 > attempt a route. Use official forecasts, appropriate training, local knowledge, and your
 > own judgment for mountain decisions.
 
-## What is included
+## Current web experience
 
-- FIT and GPX ingestion into a common point-level schema
-- ascent extraction (start to the activity's highest recorded point)
-- route and performance feature engineering
-- a Naismith-style distance/elevation baseline
-- linear, random-forest, and histogram-gradient-boosting model scaffolding
-- grouped or chronological holdout splits to avoid segment leakage
-- MAE and RMSE evaluation, with results produced only from supplied data
-- Streamlit upload demo with an elevation profile and baseline estimate
+- multi-GPX upload and in-browser parsing
+- separate ascent/descent histories split at the first highest point
+- personal median pace baseline and separate random forests after five usable activities
+- editable Mount Baker Coleman–Deming and Mount Garibaldi Brohm Ridge/NE Face profiles
+- desired summit-time planning with user-controlled move/break intervals and time buffer
+- direct links to official weather, avalanche, park, and access context
 - tests, linting, and GitHub Actions CI
-- privacy-first defaults that exclude GPS files, derived datasets, and model artifacts
+- no personal activity storage, route-safety prediction, or invented model performance
+
+The Python package and Streamlit prototype remain available for offline FIT/GPX data-pipeline
+experiments. The Quarto page is now the main shareable interface.
+
+## Preview the Quarto app
+
+Install [Quarto](https://quarto.org/docs/get-started/) and run:
+
+```bash
+quarto preview
+```
+
+The static site is rendered to `_site/` with:
+
+```bash
+quarto render
+```
+
+Because the app uses browser-native JavaScript, a deployed static copy can accept local GPX
+files without operating a Python server. Publishing still requires choosing a host such as
+GitHub Pages or Quarto Pub; do not commit `_site/` or personal GPS files.
 
 ## Repository layout
 

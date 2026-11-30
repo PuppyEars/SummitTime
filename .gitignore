@@ -9,6 +9,8 @@ htmlcov/
 venv/
 dist/
 build/
+_site/
+.quarto/
 *.egg-info/
 
 # Editors / OS
@@ -41,3 +43,6 @@ models/*.pkl
 !data/README.md
 !models/.gitkeep
 
+
+/.quarto/
+**/*.quarto_ipynb

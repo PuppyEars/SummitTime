@@ -1,0 +1,22 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - summittime.js
+
+website:
+  title: "SummitTime"
+  navbar: false
+  page-footer:
+    center: "Travel-time research only — never a route-safety or go/no-go tool."
+
+format:
+  html:
+    theme: none
+    css: styles.css
+    toc: false
+    page-layout: full
+    include-in-header:
+      text: |
+        <meta name="description" content="Private, in-browser mountaineering pace profiling and summit-day planning from GPX history.">
+
