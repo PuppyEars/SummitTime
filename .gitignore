@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Personal GPS and derived activity data (location-sensitive)
+data/raw/**
+data/interim/**
+data/processed/**
+*.fit
+*.FIT
+*.gpx
+*.GPX
+*.tcx
+*.TCX
+*.kml
+*.KML
+*.geojson
+*.parquet
+
+# Trained artifacts and local app secrets
+models/*.joblib
+models/*.pkl
+.streamlit/secrets.toml
+
+# Keep directory documentation/placeholders
+!data/**/.gitkeep
+!data/README.md
+!models/.gitkeep
+
