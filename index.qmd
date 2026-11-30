@@ -13,7 +13,7 @@ PRIVATE · LOCAL · PERSONALIZED
 # Plan from your own mountain history
 
 Upload multiple GPX activities. SummitTime separates ascent and descent, learns your typical
-pace, and estimates a camp-to-summit itinerary for two classic Pacific Northwest objectives.
+pace, and estimates a camp-to-summit itinerary for ten classic Pacific Northwest objectives.
 
 ::: {.hero-actions}
 <label class="button primary" for="gpx-files">Choose GPX files</label>
@@ -87,10 +87,7 @@ your actual camp, current routing, and independent route research.
 ::: {.planner-grid}
 ::: {.control-card}
 <label for="route-select">Reference objective</label>
-<select id="route-select">
-  <option value="baker">Mount Baker · Coleman–Deming</option>
-  <option value="garibaldi">Mount Garibaldi · Brohm Ridge / NE Face</option>
-</select>
+<select id="route-select" aria-label="Reference objective"></select>
 
 <div class="route-summary">
   <div><span>From</span><strong id="route-camp">Hogsback Camp</strong></div>
@@ -161,15 +158,25 @@ your actual camp, current routing, and independent route research.
 <span>04</span>
 <h2>Conditions board</h2>
 
-These links provide context only. SummitTime does not scrape trip reports, infer glacier
-passability, or adjust its prediction based on an avalanche rating.
+Sources change with the selected route. Official feeds appear first; community observations
+are clearly labeled and must be independently verified. SummitTime does not infer glacier
+passability or adjust its prediction from an avalanche rating or trip report.
 :::
 
-<div class="conditions-grid">
-  <article><span>Mount Baker</span><h3>NWAC mountain weather</h3><p>Forecasts and observed data from nearby stations. Station values are not summit conditions.</p><a href="https://nwac.us/weather/forecast" target="_blank" rel="noreferrer">Open mountain weather ↗</a></article>
-  <article><span>Mount Baker</span><h3>NWAC station observations</h3><p>Mt. Baker Ski Area telemetry is lower and geographically separate from the summit route.</p><a href="https://nwac.us/weather/stations/mt-baker-ski-area" target="_blank" rel="noreferrer">Open station data ↗</a></article>
-  <article><span>Mount Garibaldi</span><h3>BC Parks advisories</h3><p>Check access, camping rules, closures, and park notices before every trip.</p><a href="https://bcparks.ca/garibaldi-park/" target="_blank" rel="noreferrer">Open park advisories ↗</a></article>
-  <article><span>Mount Garibaldi</span><h3>Avalanche Canada</h3><p>Forecasts cover broad areas and can differ from conditions encountered on a specific route.</p><a href="https://avalanche.ca/map" target="_blank" rel="noreferrer">Open forecast map ↗</a></article>
+<div class="live-conditions-card">
+<div class="card-title"><div><span>LIVE OFFICIAL CONTEXT</span><h3 id="conditions-route-name">Selected route</h3></div><small id="conditions-updated"></small></div>
+<div id="live-forecast" class="forecast-strip"><p>Select a route to load available official context.</p></div>
+</div>
+
+<div id="condition-links" class="conditions-grid">
+</div>
+
+<div class="report-policy">
+<strong>Why recent posts are linked, not scored</strong>
+<p>Climber reports can be valuable eyewitness observations, but dates, exact lines, experience,
+and terminology vary. Many platforms provide no supported public API and prohibit or throttle
+automated scraping. SummitTime links to the freshest available route-specific pages and leaves
+the original date, photos, author context, and warnings intact.</p>
 </div>
 
 ::: {.method-card}

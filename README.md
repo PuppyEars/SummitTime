@@ -15,9 +15,10 @@ browser; uploaded tracks are not sent to a server.
 - multi-GPX upload and in-browser parsing
 - separate ascent/descent histories split at the first highest point
 - personal median pace baseline and separate random forests after five usable activities
-- editable Mount Baker Coleman–Deming and Mount Garibaldi Brohm Ridge/NE Face profiles
+- ten editable Washington and British Columbia route profiles
 - desired summit-time planning with user-controlled move/break intervals and time buffer
-- direct links to official weather, avalanche, park, and access context
+- embedded NWS point-forecast context for Washington routes
+- route-specific official condition/access sources and clearly labeled community reports
 - tests, linting, and GitHub Actions CI
 - no personal activity storage, route-safety prediction, or invented model performance
 

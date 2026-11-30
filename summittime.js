@@ -13,6 +13,167 @@ const ROUTES = {
     character: "Glacier travel",
     note: "Approximate Hogsback-to-summit profile. Seasonal routing changes the distance.",
     source: "https://www.alpineinstitute.com/articles/summit-mt-baker-your-guide-to-the-easton-squak-and-coleman-deming-routes/",
+    coordinates: [48.7768, -121.8144],
+    country: "US",
+    conditions: [
+      ["Official weather", "NWAC mountain weather", "https://nwac.us/weather/forecast", "Regional mountain forecast; not a summit forecast."],
+      ["Official observations", "Mt. Baker telemetry", "https://nwac.us/weather/stations/mt-baker-ski-area", "Lower-elevation station data that may not represent the climbing route."],
+      ["Route reports", "Coleman–Deming reports", "https://routes.caniclimbit.com/?route=baker-coleman", "Dated route references and activity reports; verify every observation."],
+    ],
+  },
+  bakerEaston: {
+    name: "Mount Baker · Easton Glacier",
+    label: "MOUNT BAKER · EASTON GLACIER",
+    camp: "Easton Glacier high camp",
+    summit: "Mount Baker summit",
+    campElevation: 1890,
+    summitElevation: 3286,
+    distance: 4.8,
+    gain: 1400,
+    descentDistance: 4.8,
+    loss: 1400,
+    character: "Glacier + Roman Wall",
+    note: "Approximate 6,200-foot high-camp profile; the glacier line and camp location vary.",
+    source: "https://www.northwestalpineguides.com/northwest-climbs/mount-baker-intro-mountaineering/",
+    coordinates: [48.7768, -121.8144],
+    country: "US",
+    conditions: [
+      ["Official weather", "NWAC mountain weather", "https://nwac.us/weather/forecast", "Regional mountain forecast; not a summit forecast."],
+      ["Official observations", "Mt. Baker telemetry", "https://nwac.us/weather/stations/mt-baker-ski-area", "Lower-elevation station context for the broader Baker area."],
+      ["Community reports", "Recent Baker trip reports", "https://www.reddit.com/r/Mountaineering/search/?q=%22Easton%20Glacier%22&sort=new&restrict_sr=1", "Unverified posts sorted by recency; read the original dates and route details."],
+    ],
+  },
+  rainierDc: {
+    name: "Mount Rainier · Disappointment Cleaver",
+    label: "MOUNT RAINIER · DISAPPOINTMENT CLEAVER",
+    camp: "Camp Muir",
+    summit: "Mount Rainier summit area",
+    campElevation: 3072,
+    summitElevation: 4389,
+    distance: 6.4,
+    gain: 1400,
+    descentDistance: 6.4,
+    loss: 1400,
+    character: "Glacier + cleaver",
+    note: "Approximate Camp Muir profile. The maintained upper route can move substantially.",
+    source: "https://www.nps.gov/mora/planyourvisit/upload/Disappointment-Cleaver-Routebrief-2017_FINAL.pdf",
+    coordinates: [46.8523, -121.7603],
+    country: "US",
+    conditions: [
+      ["Official reports", "Rainier climbing rangers blog", "https://mountrainierclimbing.blogspot.com/", "NPS climbing-ranger updates and route context."],
+      ["Official access", "NPS climbing and permits", "https://www.nps.gov/mora/planyourvisit/climbing.htm", "Current permits, registration, alerts, and ranger contacts."],
+      ["Guide reports", "Cascades conditions reports", "https://www.alpineascents.com/cybercast/mount_rainier_cascades_blog/", "Guide observations; dates and exact routes must be checked."],
+    ],
+  },
+  rainierEmmons: {
+    name: "Mount Rainier · Emmons–Winthrop",
+    label: "MOUNT RAINIER · EMMONS–WINTHROP",
+    camp: "Camp Schurman",
+    summit: "Mount Rainier summit area",
+    campElevation: 2883,
+    summitElevation: 4389,
+    distance: 7.2,
+    gain: 1600,
+    descentDistance: 7.2,
+    loss: 1600,
+    character: "Long glacier route",
+    note: "Approximate Schurman-to-summit profile. Crevasse navigation changes the distance.",
+    source: "https://www.nps.gov/mora/planyourvisit/upload/Emmons-Winthrop-Routebrief-2017_FINAL.pdf",
+    coordinates: [46.8523, -121.7603],
+    country: "US",
+    conditions: [
+      ["Official reports", "Rainier climbing rangers blog", "https://mountrainierclimbing.blogspot.com/", "NPS climbing-ranger updates; confirm the route named in each post."],
+      ["Official access", "NPS climbing and permits", "https://www.nps.gov/mora/planyourvisit/climbing.htm", "Registration, permits, access notices, and ranger contacts."],
+      ["Community reports", "Recent Emmons reports", "https://www.reddit.com/r/Mountaineering/search/?q=%22Emmons%22%20Rainier&sort=new&restrict_sr=1", "Unverified posts sorted by recency."],
+    ],
+  },
+  adamsSouth: {
+    name: "Mount Adams · South Climb",
+    label: "MOUNT ADAMS · SOUTH CLIMB",
+    camp: "Lunch Counter",
+    summit: "Mount Adams summit",
+    campElevation: 2865,
+    summitElevation: 3742,
+    distance: 4.8,
+    gain: 900,
+    descentDistance: 4.8,
+    loss: 900,
+    character: "Snow climb + volcanic scree",
+    note: "Approximate Lunch Counter profile; camps are dispersed and seasonal snow changes travel.",
+    source: "https://www.wta.org/go-hiking/hikes/mount-adams-south-climb",
+    coordinates: [46.2024, -121.4909],
+    country: "US",
+    conditions: [
+      ["Official update", "USFS South Climb update", "https://www.fs.usda.gov/media/246900", "Check the publication date; updates may be seasonal."],
+      ["Trip reports", "WTA Mount Adams reports", "https://www.wta.org/go-hiking/hikes/mount-adams-south-climb", "Scroll to dated trip reports and verify the exact route."],
+      ["Route reports", "South Climb reports", "https://routes.caniclimbit.com/?route=adams-south", "Dated access and activity references; independently verify."],
+    ],
+  },
+  shuksanSulphide: {
+    name: "Mount Shuksan · Sulphide Glacier",
+    label: "MOUNT SHUKSAN · SULPHIDE GLACIER",
+    camp: "Sulphide Glacier high camp",
+    summit: "Mount Shuksan summit",
+    campElevation: 1890,
+    summitElevation: 2783,
+    distance: 3.8,
+    gain: 950,
+    descentDistance: 3.8,
+    loss: 950,
+    character: "Glacier + summit pyramid",
+    note: "Approximate high-camp profile; summit-pyramid line and snow coverage vary.",
+    source: "https://www.northwestalpineguides.com/northwest-climbs/mount-shuksan-sulphide-glacier/",
+    coordinates: [48.8314, -121.6022],
+    country: "US",
+    conditions: [
+      ["Official reports", "NPS North Cascades conditions", "https://www.nps.gov/noca/planyourvisit/climbing-conditions.htm", "Ranger reports include dated Shuksan-area observations when available."],
+      ["Trip reports", "WTA Shuksan reports", "https://www.wta.org/go-hiking/hikes/mt-shuksan", "Community reports; confirm route, date, and author context."],
+      ["Guide reports", "Cascades conditions reports", "https://www.alpineascents.com/cybercast/mount_rainier_cascades_blog/", "Guide observations may include Shuksan; verify publication date."],
+    ],
+  },
+  eldoradoEast: {
+    name: "Eldorado Peak · East Ridge",
+    label: "ELDORADO PEAK · EAST RIDGE",
+    camp: "East Ridge high camp",
+    summit: "Eldorado Peak summit",
+    campElevation: 2377,
+    summitElevation: 2703,
+    distance: 2.0,
+    gain: 350,
+    descentDistance: 2.0,
+    loss: 350,
+    character: "Glacier + snow arête",
+    note: "Uses the high camp near 7,800 feet; lower camps add substantial distance and gain.",
+    source: "https://ncmountainguides.com/routes/climbing-routes/eldorado-peak-east-ridge",
+    coordinates: [48.5362, -121.1354],
+    country: "US",
+    conditions: [
+      ["Official reports", "NPS Eldorado conditions", "https://www.nps.gov/noca/planyourvisit/climbing-conditions.htm", "Dated ranger observations when parties report them."],
+      ["Official access", "North Cascades conditions", "https://www.nps.gov/noca/planyourvisit/trail-conditions.htm", "Trail, road, fire, and closure context."],
+      ["Community reports", "Recent Eldorado reports", "https://www.reddit.com/r/Mountaineering/search/?q=%22Eldorado%20Peak%22&sort=new&restrict_sr=1", "Unverified posts sorted by recency."],
+    ],
+  },
+  forbiddenWest: {
+    name: "Forbidden Peak · West Ridge",
+    label: "FORBIDDEN PEAK · WEST RIDGE",
+    camp: "Boston Basin high camp",
+    summit: "Forbidden Peak summit",
+    campElevation: 1890,
+    summitElevation: 2687,
+    distance: 3.2,
+    gain: 700,
+    descentDistance: 3.2,
+    loss: 700,
+    character: "Glacier + alpine rock",
+    note: "Approximate Boston Basin profile; couloir, moat, rappels, and traffic can dominate time.",
+    source: "https://www.rmiguides.com/programs/north-cascades-forbidden-peak",
+    coordinates: [48.5126, -121.0588],
+    country: "US",
+    conditions: [
+      ["Official reports", "NPS North Cascades conditions", "https://www.nps.gov/noca/planyourvisit/climbing-conditions.htm", "Dated Boston Basin and Forbidden observations when available."],
+      ["Official access", "North Cascades conditions", "https://www.nps.gov/noca/planyourvisit/trail-conditions.htm", "Road, trail, fire, and closure context."],
+      ["Community reports", "Recent Forbidden reports", "https://www.reddit.com/r/alpinism/search/?q=%22Forbidden%20Peak%22&sort=new&restrict_sr=1", "Unverified posts sorted by recency."],
+    ],
   },
   garibaldi: {
     name: "Mount Garibaldi · Brohm Ridge / NE Face",
@@ -28,10 +189,40 @@ const ROUTES = {
     character: "Glacier + steep snow",
     note: "Approximate high-camp profile with extra gain. Access and glacier routing are variable.",
     source: "https://mountainwagon.com/the-blog/mount-garibaldi-took-long-enough-dammit",
+    coordinates: [49.8503, -122.9944],
+    country: "CA",
+    conditions: [
+      ["Official access", "BC Parks Garibaldi advisories", "https://bcparks.ca/garibaldi-park/", "Closures, reservations, wilderness-camping rules, and park notices."],
+      ["Official avalanche", "Avalanche Canada map", "https://avalanche.ca/map", "Broad-area forecast; conditions can vary within a forecast area."],
+      ["Community reports", "Recent Garibaldi reports", "https://www.reddit.com/r/vancouverhiking/search/?q=%22Mount%20Garibaldi%22&sort=new&restrict_sr=1", "Unverified posts sorted by recency."],
+    ],
+  },
+  wedgeArete: {
+    name: "Wedge Mountain · NE Arête",
+    label: "WEDGE MOUNTAIN · NE ARÊTE",
+    camp: "Wedgemount Lake camp",
+    summit: "Wedge Mountain summit",
+    campElevation: 1920,
+    summitElevation: 2895,
+    distance: 4.0,
+    gain: 1000,
+    descentDistance: 4.0,
+    loss: 1000,
+    character: "Glacier + exposed snow ridge",
+    note: "Approximate lake-to-summit profile; glacier access and arête conditions vary.",
+    source: "https://www.ubc-voc.com/trips/details/1160/",
+    coordinates: [50.1448, -122.7938],
+    country: "CA",
+    conditions: [
+      ["Official access", "BC Parks Wedgemount area", "https://bcparks.ca/garibaldi-park/", "Park advisories, camping requirements, and access context."],
+      ["Official avalanche", "Avalanche Canada map", "https://avalanche.ca/map", "Broad-area forecast; verify the exact terrain and forecast date."],
+      ["Community reports", "Recent Wedge reports", "https://www.reddit.com/r/vancouverhiking/search/?q=%22Wedge%20Mountain%22&sort=new&restrict_sr=1", "Unverified posts sorted by recency."],
+    ],
   },
 };
 
 const state = { activities: [], models: { ascent: null, descent: null } };
+let conditionsRequest = 0;
 const $ = (selector) => document.querySelector(selector);
 const median = (values) => {
   const sorted = values.filter(Number.isFinite).slice().sort((a, b) => a - b);
@@ -208,6 +399,63 @@ function formatDate(date) {
   return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(date);
 }
 
+function populateRoutes() {
+  const select = $("#route-select");
+  select.innerHTML = Object.entries(ROUTES)
+    .map(([key, route]) => `<option value="${key}">${escapeHtml(route.name)}</option>`)
+    .join("");
+}
+
+function renderConditionLinks(route) {
+  $("#condition-links").innerHTML = route.conditions.map(([kind, title, href, description]) => {
+    const community = !kind.startsWith("Official");
+    return `<article class="${community ? "community" : "official"}">
+      <span>${escapeHtml(kind.toUpperCase())}</span>
+      <h3>${escapeHtml(title)}</h3>
+      <p>${escapeHtml(description)}</p>
+      <a href="${href}" target="_blank" rel="noreferrer">Open original source ↗</a>
+    </article>`;
+  }).join("");
+}
+
+async function updateConditions(route) {
+  const request = ++conditionsRequest;
+  $("#conditions-route-name").textContent = route.name;
+  $("#conditions-updated").textContent = "";
+  renderConditionLinks(route);
+  const container = $("#live-forecast");
+  if (route.country !== "US") {
+    container.innerHTML = `<div class="forecast-period"><span>Official regional context</span><strong>Avalanche Canada + BC Parks</strong><small>Open the original sources below for current, dated information.</small></div>
+      <div class="forecast-period"><span>Embedded preview unavailable</span><strong>No condition score</strong><small>The static page does not infer glacier or climbing conditions.</small></div>`;
+    return;
+  }
+  container.innerHTML = "<p>Loading the official National Weather Service point forecast…</p>";
+  try {
+    const [latitude, longitude] = route.coordinates;
+    const pointResponse = await fetch(`https://api.weather.gov/points/${latitude},${longitude}`);
+    if (!pointResponse.ok) throw new Error("Point forecast lookup failed");
+    const point = await pointResponse.json();
+    const forecastResponse = await fetch(point.properties.forecastHourly);
+    if (!forecastResponse.ok) throw new Error("Hourly forecast lookup failed");
+    const forecast = await forecastResponse.json();
+    if (request !== conditionsRequest) return;
+    const periods = forecast.properties.periods.slice(0, 3);
+    container.innerHTML = periods.map((period) => `<div class="forecast-period">
+      <span>${escapeHtml(period.name)}</span>
+      <strong>${period.temperature}°${period.temperatureUnit} · ${escapeHtml(period.shortForecast)}</strong>
+      <small>Wind ${escapeHtml(period.windSpeed)} ${escapeHtml(period.windDirection)}</small>
+    </div>`).join("");
+    const updated = new Date(forecast.properties.updateTime);
+    $("#conditions-updated").textContent = `NWS grid forecast updated ${updated.toLocaleString()}`;
+  } catch (error) {
+    if (request !== conditionsRequest) return;
+    const [latitude, longitude] = route.coordinates;
+    const href = `https://forecast.weather.gov/MapClick.php?lat=${latitude}&lon=${longitude}`;
+    container.innerHTML = `<div class="forecast-period"><span>Official forecast</span><strong>Preview unavailable</strong><small><a href="${href}" target="_blank" rel="noreferrer" style="color:white">Open the NWS point forecast ↗</a></small></div>
+      <div class="forecast-period"><span>Important</span><strong>Grid ≠ summit conditions</strong><small>Elevation, exposure, and local weather can differ sharply.</small></div>`;
+  }
+}
+
 function updateRoute() {
   const route = ROUTES[$("#route-select").value];
   $("#route-distance").value = route.distance;
@@ -222,6 +470,7 @@ function updateRoute() {
   $("#fact-character").textContent = route.character;
   $("#route-note").textContent = route.note;
   $("#route-source").href = route.source;
+  updateConditions(route);
 }
 
 function renderChart() {
@@ -367,6 +616,7 @@ function setDefaultTime() {
   $("#summit-time").value = local.toISOString().slice(0, 16);
 }
 
+populateRoutes();
 $("#gpx-files").addEventListener("change", (event) => handleFiles([...event.target.files]));
 $("#load-demo").addEventListener("click", loadDemo);
 $("#route-select").addEventListener("change", updateRoute);
@@ -376,5 +626,5 @@ updateRoute();
 setDefaultTime();
 renderHistory();
 
-export { buildTree, fitForest, forestPrediction, haversine, median, predictTree, summarizeLeg };
+export { ROUTES, buildTree, fitForest, forestPrediction, haversine, median, predictTree, summarizeLeg };
 

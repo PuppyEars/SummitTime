@@ -16,7 +16,18 @@ globalThis.document = {
   createElement: () => ({ innerHTML: "", set textContent(value) { this.innerHTML = value; } }),
 };
 
-const { fitForest, forestPrediction, haversine, median, summarizeLeg } = await import("../summittime.js");
+globalThis.fetch = async () => { throw new Error("network disabled in unit tests"); };
+
+const { ROUTES, fitForest, forestPrediction, haversine, median, summarizeLeg } = await import("../summittime.js");
+
+test("catalog includes ten reference routes", () => {
+  assert.equal(Object.keys(ROUTES).length, 10);
+  for (const route of Object.values(ROUTES)) {
+    assert.ok(route.distance > 0);
+    assert.ok(route.gain > 0);
+    assert.equal(route.conditions.length, 3);
+  }
+});
 
 test("median handles odd and even histories", () => {
   assert.equal(median([3, 1, 2]), 2);
